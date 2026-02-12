@@ -16,6 +16,6 @@ const router = createBrowserRouter([
     element: <Login />
   },
   MainRoutes
-], { basename: import.meta.env.VITE_APP_BASE_NAME === './' ? undefined : import.meta.env.VITE_APP_BASE_NAME });
+], { basename: (import.meta.env.BASE_URL || '/').replace(/\/$/, '') || '/' });
 
 export default router;

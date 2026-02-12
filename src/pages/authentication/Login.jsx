@@ -31,7 +31,7 @@ export default function Login() {
     const result = await login(username, password);
 
     if (result.success) {
-      navigate('/dashboard/default');
+      navigate('/default');
     } else {
       setError(result.error || 'Login failed');
     }

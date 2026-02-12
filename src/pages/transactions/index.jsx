@@ -80,6 +80,14 @@ function getTypeIcon(sourceOfFunds) {
   return <MobileOutlined style={{ fontSize: 20, color: '#616161' }} />;
 }
 
+// transaction_report: collection -> Collections, withdraw -> Disbursement
+function getTransactionTypeLabel(transactionReport) {
+  const r = (transactionReport || '').toLowerCase();
+  if (r === 'collection') return 'Collections';
+  if (r === 'withdraw') return 'Disbursement';
+  return transactionReport || '—';
+}
+
 export default function TransactionsPage() {
   const { api } = useAuth();
   const [transactions, setTransactions] = useState([]);
@@ -192,8 +200,8 @@ export default function TransactionsPage() {
                   sx={{ minWidth: 120 }}
                 >
                   <MenuItem value="">All</MenuItem>
-                  <MenuItem value="collection">Collection</MenuItem>
-                  <MenuItem value="withdraw">Withdraw</MenuItem>
+                  <MenuItem value="collection">Collections</MenuItem>
+                  <MenuItem value="withdraw">Disbursement</MenuItem>
                 </TextField>
                 <TextField
                   size="small"
@@ -273,11 +281,12 @@ export default function TransactionsPage() {
             </Box>
           ) : (
             <>
-              <Table size="small" sx={{ minWidth: 800 }}>
+              <Table size="small" sx={{ minWidth: 900 }}>
                 <TableHead>
                   <TableRow>
                     <TableCell>ID</TableCell>
                     <TableCell>Type</TableCell>
+                    <TableCell>Source</TableCell>
                     <TableCell align="right">Amount</TableCell>
                     <TableCell>Status</TableCell>
                     <TableCell>Merchant Req ID</TableCell>
@@ -290,6 +299,11 @@ export default function TransactionsPage() {
                   {transactions.map((row) => (
                     <TableRow key={row.id} hover>
                       <TableCell>{row.id}</TableCell>
+                      <TableCell>
+                        <Typography variant="body2" fontWeight={500}>
+                          {getTransactionTypeLabel(row.transaction_report)}
+                        </Typography>
+                      </TableCell>
                       <TableCell>
                         <Stack direction="row" spacing={1} alignItems="center">
                           {getTypeIcon(row.source_of_funds)}
@@ -376,7 +390,7 @@ export default function TransactionsPage() {
               <Typography variant="body2"><strong>Secure ID:</strong> {selectedTransaction.secure_id || 'N/A'}</Typography>
               <Typography variant="body2"><strong>Amount:</strong> {selectedTransaction.amount} {selectedTransaction.currency}</Typography>
               <Typography variant="body2"><strong>Status:</strong> {selectedTransaction.transaction_status}</Typography>
-              <Typography variant="body2"><strong>Type:</strong> {selectedTransaction.transaction_report}</Typography>
+              <Typography variant="body2"><strong>Type:</strong> {getTransactionTypeLabel(selectedTransaction.transaction_report)}</Typography>
               <Typography variant="body2"><strong>Source:</strong> {selectedTransaction.source_of_funds || 'N/A'}</Typography>
               <Typography variant="body2"><strong>Phone:</strong> {selectedTransaction.msisdn || 'N/A'}</Typography>
               <Typography variant="body2"><strong>Date:</strong> {selectedTransaction.date_added ? format(new Date(selectedTransaction.date_added * 1000), 'PPpp') : 'N/A'}</Typography>

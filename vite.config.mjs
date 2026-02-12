@@ -5,12 +5,12 @@ import path from 'path';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  // Force relative path for production builds to avoid domain issues
-  const API_URL = mode === 'production' ? './' : (env.VITE_APP_BASE_NAME || '/');
   const PORT = 3000;
+  // Deploy at https://apms-dash.globpay.ai/dashboard/ — use /dashboard/ so assets load correctly
+  const base = env.VITE_APP_BASE_NAME || '/dashboard/';
 
   return {
-    base: './', // Force relative paths for all builds
+    base,
     server: {
       open: true,
       port: PORT,
