@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// API base URL configuration
+// API base URL (server). Override with VITE_API_URL only for local dev.
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://apms-api.globpay.ai';
 
 // Create axios instance with base URL
