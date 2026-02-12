@@ -6,8 +6,8 @@ import path from 'path';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const PORT = 3000;
-  // Deploy at https://apms-dash.globpay.ai/dashboard/ — use /dashboard/ so assets load correctly
-  const base = env.VITE_APP_BASE_NAME || '/dashboard/';
+  // Relative base so assets load from same path as the page (fixes 404 when server only serves HTML under /dashboard)
+  const base = './';
 
   return {
     base,

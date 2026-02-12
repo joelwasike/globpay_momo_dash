@@ -16,6 +16,6 @@ const router = createBrowserRouter([
     element: <Login />
   },
   MainRoutes
-], { basename: (import.meta.env.BASE_URL || '/').replace(/\/$/, '') || '/' });
+], { basename: import.meta.env.VITE_APP_BASE_NAME ?? (import.meta.env.MODE === 'production' ? '/dashboard' : '') });
 
 export default router;
