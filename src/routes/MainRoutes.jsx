@@ -33,11 +33,12 @@ const MainRoutes = {
     </ProtectedRoute>
   ),
   children: [
-    { path: '/', element: <Navigate to="/default" replace /> },
+    { index: true, element: <Navigate to="/default" replace /> },
     { path: 'default', element: <DashboardDefault /> },
     { path: 'transactions', element: <TransactionsPage /> },
     { path: 'balance', element: <BalancePage /> },
-    { path: 'settings', element: <SettingsPage /> }
+    { path: 'settings', element: <SettingsPage /> },
+    { path: '*', element: <Navigate to="/default" replace /> }
   ]
 };
 

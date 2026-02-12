@@ -8,14 +8,13 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
 
 // project imports
-import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
 import { useAuth } from 'contexts/AuthContext';
 
+// Use same source as dashboard: transaction-based totals from /api/v1/merchant/dashboard
 export default function BalancePage() {
   const { api } = useAuth();
-  const [payins, setPayins] = useState(null);
-  const [payouts, setPayouts] = useState(null);
+  const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -26,13 +25,9 @@ export default function BalancePage() {
       setLoading(true);
       setError(null);
       try {
-        const [payinsRes, payoutsRes] = await Promise.all([
-          api.get('/api/v1/merchant/balance/payins'),
-          api.get('/api/v1/merchant/balance/payouts')
-        ]);
+        const res = await api.get('/api/v1/merchant/dashboard');
         if (!cancelled) {
-          setPayins(payinsRes.data);
-          setPayouts(payoutsRes.data);
+          setOverview(res.data?.overview || {});
         }
       } catch (err) {
         if (!cancelled) {
@@ -68,9 +63,10 @@ export default function BalancePage() {
     );
   }
 
-  const payinsTotal = payins?.Balances?.totalBalance ?? payins?.totalBalance ?? 0;
-  const payoutsTotal = payouts?.Balances?.totalBalance ?? payouts?.totalBalance ?? 0;
-  const currency = payins?.Balances?.baseCurrency ?? payouts?.Balances?.baseCurrency ?? 'USD';
+  const totalCollected = overview?.totalCollected ?? 0;
+  const totalWithdrawn = overview?.totalWithdrawn ?? 0;
+  // Available = total collected minus total withdrawn (same logic as dashboard)
+  const availableBalance = Math.max(0, Number(totalCollected) - Number(totalWithdrawn));
 
   return (
     <Grid container rowSpacing={4.5} columnSpacing={2.75}>
@@ -79,14 +75,20 @@ export default function BalancePage() {
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <AnalyticEcommerce
-          title="Payins Balance"
-          count={`${currency} ${Number(payinsTotal).toLocaleString()}`}
+          title="Total Collected"
+          count={String(totalCollected)}
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 4 }}>
         <AnalyticEcommerce
-          title="Payouts Balance"
-          count={`${currency} ${Number(payoutsTotal).toLocaleString()}`}
+          title="Total Withdrawn"
+          count={String(totalWithdrawn)}
+        />
+      </Grid>
+      <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+        <AnalyticEcommerce
+          title="Available Balance"
+          count={String(availableBalance)}
         />
       </Grid>
     </Grid>
